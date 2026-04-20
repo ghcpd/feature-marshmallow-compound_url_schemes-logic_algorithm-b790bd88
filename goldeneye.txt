@@ -1,0 +1,776 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `720ee719-8e05-4675-b470-7865ba7d9066`  
+> - **Started:** 4/20/2026, 7:21:45 AM  
+> - **Duration:** 1m 9s  
+> - **Exported:** 4/20/2026, 7:22:55 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_d8f550d4.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_d8f550d4.txt.**
+
+/tmp/prompt_d8f550d4.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: marshmallow-code/marshmallow
+7. - Local repo: /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo  (read & edit files here)
+8. - Docker container: bugbash-b396a2d1  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## URL validation broken for mixed-case schemes after upgrading
+12. 
+13. Hi, I just upgraded marshmallow to the latest version and my URL validation is now rejecting URLs that were perfectly fine before.
+14. 
+15. I have a schema that validates homepage URLs and API endpoints. Some of our users submit URLs with uppercase or mixed-case schemes like `HTTP://example.com` or `Https://mysite.org` — these are totally valid URLs per the HTTP spec and they were working fine until this upgrade.
+16. 
+17. Now when I try to load data with those URLs, I get a ValidationError saying "Not a valid URL." even though the URLs are completely fine. Lowercase URLs like `https://example.com` still work.
+18. 
+19. I'm also seeing this when I use custom schemes. I have a validator configured to accept certain protocols, and URLs with different casing in the protocol part are being rejected. For example, if the URL starts with `HTTPS://` it fails, but `https://` works.
+20. 
+21. I tried clearing my virtualenv and reinstalling but the problem persists. Could this be related to some Python version difference? I'm on Python 3.12. Or maybe a regex change somewhere?
+22. 
+23. This is breaking our data import pipeline because we don't control the casing of URLs that come from external sources. According to RFC 3986, the scheme component is case-insensitive so I'd expect marshmallow to handle this properly.
+24. 
+25. Would appreciate a fix — this is a regression from the previous version where everything worked.
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-b396a2d1 bash -c "cd /repo && pip install -e '.[dev]'"
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-b396a2d1 bash -c "cd /repo && python3 -m pytest tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///home/user/documents/test.pdf] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/test%20file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/tmp1234] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/C:/Program%20Files/file.exe] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/tmp/tmp1234] tests/test_validate.py::test_url_custom_scheme_case_insensitive -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-b396a2d1 bash -c "cd /repo && python3 -m pytest tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///home/user/documents/test.pdf] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/test%20file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/tmp1234] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/C:/Program%20Files/file.exe] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/tmp/tmp1234] tests/test_validate.py::test_url_custom_scheme_case_insensitive -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### 💬 Copilot
+
+I’ve isolated the regression area and am reproducing it against the validator now.
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "class URL|class Url|URL\\(|url",
+  "path": "/tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src",
+  "glob": "**/*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/fields.py:1744:class Url(String):
+/tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/fields.py:1776:        validator = validate.URL(
+/tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/validate.py:88:class URL(Validator):
+```
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `bash`
+
+**Run targeted URL tests**
+
+$ docker exec bugbash-b396a2d1 bash -lc 'cd /repo && python3 -m pytest tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///home/user/documents/test.pdf] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/test%20file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/tmp1234] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/C:/Program%20Files/file.exe] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/tmp/tmp1234] tests/test_validate.py::test_url_custom_scheme_case_insensitive -xvs'
+
+<details>
+<summary>54 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] FAILED
+
+=================================== FAILURES ===================================
+_______ test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] _______
+
+valid_url = 'FILE:///C:/Users/test/file.txt'
+
+    @pytest.mark.parametrize(
+        "valid_url",
+        (
+            "file:///tmp/tmp1234",
+            "file://localhost/tmp/tmp1234",
+            "file:///C:/Users/test/file.txt",
+            "file://localhost/C:/Program%20Files/file.exe",
+            "file:///home/user/documents/test.pdf",
+            "file:///tmp/test%20file.txt",
+            "file:///",
+            "file://localhost/",
+            "FILE:///tmp/tmp1234",
+            "FILE://localhost/tmp/tmp1234",
+            "FILE:///C:/Users/test/file.txt",
+            "FILE://localhost/C:/Program%20Files/file.exe",
+            "FILE:///home/user/documents/test.pdf",
+            "FILE:///tmp/test%20file.txt",
+            "FILE:///",
+            "FILE://localhost/",
+        ),
+    )
+    def test_url_accepts_valid_file_urls(valid_url):
+        validator = validate.URL(schemes={"file"})
+>       assert validator(valid_url) == valid_url
+
+tests/test_validate.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <URL(relative=False, absolute=True, error='Not a valid URL.')>
+value = 'FILE:///C:/Users/test/file.txt'
+
+    def __call__(self, value: str) -> str:
+        message = self._format_error(value)
+        if not value:
+            raise ValidationError(message)
+    
+        # Check first if the scheme is valid
+        scheme = self._extract_scheme(value)
+        if scheme is not None:
+            if scheme not in self.schemes:
+>               raise ValidationError(message)
+E               marshmallow.exceptions.ValidationError: Not a valid URL.
+
+src/marshmallow/validate.py:242: ValidationError
+=========================== short test summary info ============================
+FAILED tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.22s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+The failure is coming from scheme normalization in the core validator; I’m patching that path now.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/validate.py.**
+
+/tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/validate.py (lines 1-320)
+
+<details>
+<summary>320 lines</summary>
+
+```
+1. """Validation classes for various types of data."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import re
+6. import typing
+7. from abc import ABC, abstractmethod
+8. from operator import attrgetter
+9. 
+10. from marshmallow.exceptions import ValidationError
+11. 
+12. if typing.TYPE_CHECKING:
+13.     from marshmallow import types
+14. 
+15. _T = typing.TypeVar("_T")
+16. _UNICODE_LETTERS = "\u00a1-\uffff"
+17. 
+18. 
+19. class Validator(ABC):
+20.     """Abstract base class for validators.
+21. 
+22.     .. note::
+23.         This class does not provide any validation behavior. It is only used to
+24.         add a useful `__repr__` implementation for validators.
+25.     """
+26. 
+27.     error: str | None = None
+28. 
+29.     def __repr__(self) -> str:
+30.         args = self._repr_args()
+31.         args = f"{args}, " if args else ""
+32. 
+33.         return f"<{self.__class__.__name__}({args}error={self.error!r})>"
+34. 
+35.     def _repr_args(self) -> str:
+36.         """A string representation of the args passed to this validator. Used by
+37.         `__repr__`.
+38.         """
+39.         return ""
+40. 
+41.     @abstractmethod
+42.     def __call__(self, value: typing.Any) -> typing.Any: ...
+43. 
+44. 
+45. class And(Validator):
+46.     """Compose multiple validators and combine their error messages.
+47. 
+48.     Example: ::
+49. 
+50.         from marshmallow import validate, ValidationError
+51. 
+52. 
+53.         def is_even(value):
+54.             if value % 2 != 0:
+55.                 raise ValidationError("Not an even value.")
+56. 
+57. 
+58.         validator = validate.And(validate.Range(min=0), is_even)
+59.         validator(-1)
+60.         # ValidationError: ['Must be greater than or equal to 0.', 'Not an even value.']
+61. 
+62.     :param validators: Validators to combine.
+63.     """
+64. 
+65.     def __init__(self, *validators: types.Validator):
+66.         self.validators = tuple(validators)
+67. 
+68.     def _repr_args(self) -> str:
+69.         return f"validators={self.validators!r}"
+70. 
+71.     def __call__(self, value: typing.Any) -> typing.Any:
+72.         errors: list[str | dict] = []
+73.         kwargs: dict[str, typing.Any] = {}
+74.         for validator in self.validators:
+75.             try:
+76.                 validator(value)
+77.             except ValidationError as err:
+78.                 kwargs.update(err.kwargs)
+79.                 if isinstance(err.messages, dict):
+80.                     errors.append(err.messages)
+81.                 else:
+82.                     errors.extend(err.messages)
+83.         if errors:
+84.             raise ValidationError(errors, **kwargs)
+85.         return value
+86. 
+87. 
+88. class URL(Validator):
+89.     """Validate a URL.
+90. 
+91.     :param relative: Whether to allow relative URLs.
+92.     :param absolute: Whether to allow absolute URLs.
+93.     :param error: Error message to raise in case of a validation error.
+94.         Can be interpolated with `{input}`.
+95.     :param schemes: Valid schemes. By default, ``http``, ``https``,
+96.         ``ftp``, and ``ftps`` are allowed.
+97.     :param require_tld: Whether to reject non-FQDN hostnames.
+98.     """
+99. 
+100.     class RegexMemoizer:
+101.         def __init__(self):
+102.             self._memoized: dict[tuple[bool, bool, bool], re.Pattern[str]] = {}
+103. 
+104.         def _regex_generator(
+105.             self, *, relative: bool, absolute: bool, require_tld: bool
+106.         ) -> re.Pattern[str]:
+107.             hostname_variants = [
+108.                 # a normal domain name, expressed in [A-Z0-9] chars (plus unicode letters)
+109.                 # with hyphens allowed only in the middle
+110.                 # note that the regex will be compiled with IGNORECASE, so these are upper and lowercase chars
+111.                 (
+112.                     r"(?:[A-Z0-9"
+113.                     + _UNICODE_LETTERS
+114.                     + r"](?:[A-Z0-9"
+115.                     + _UNICODE_LETTERS
+116.                     + r"-]{0,61}[A-Z0-9"
+117.                     + _UNICODE_LETTERS
+118.                     + r"])?\.)+"
+119.                     r"(?:[A-Z"
+120.                     + _UNICODE_LETTERS
+121.                     + r"]{2,6}\.?|[A-Z0-9"
+122.                     + _UNICODE_LETTERS
+123.                     + r"-]{2,}\.?)"
+124.                 ),
+125.                 # or the special string 'localhost'
+126.                 r"localhost",
+127.                 # or IPv4
+128.                 r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}",
+129.                 # or IPv6
+130.                 r"\[[A-F0-9]*:[A-F0-9:]+\]",
+131.             ]
+132.             if not require_tld:
+133.                 # allow dotless hostnames
+134.                 hostname_variants.append(
+135.                     r"(?:[A-Z0-9"
+136.                     + _UNICODE_LETTERS
+137.                     + r"](?:[A-Z0-9"
+138.                     + _UNICODE_LETTERS
+139.                     + r"-]{0,61}[A-Z0-9"
+140.                     + _UNICODE_LETTERS
+141.                     + r"])?\.?)"
+142.                 )
+143. 
+144.             absolute_part = "".join(
+145.                 (
+146.                     # scheme (e.g. 'https://', 'ftp://', etc)
+147.                     # this is validated separately against allowed schemes, so in the regex
+148.                     # we simply want to capture its existence
+149.                     r"(?:[a-z0-9\.\-\+]*)://",
+150.                     # userinfo, for URLs encoding authentication
+151.                     # e.g. 'ftp://foo:bar@ftp.example.org/'
+152.                     r"(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?",
+153.                     # netloc, the hostname/domain part of the URL plus the optional port
+154.                     r"(?:",
+155.                     "|".join(hostname_variants),
+156.                     r")",
+157.                     r"(?::\d+)?",
+158.                 )
+159.             )
+160.             relative_part = r"(?:/?|[/?]\S+)\Z"
+161. 
+162.             if relative:
+163.                 if absolute:
+164.                     parts: tuple[str, ...] = (
+165.                         r"^(",
+166.                         absolute_part,
+167.                         r")?",
+168.                         relative_part,
+169.                     )
+170.                 else:
+171.                     parts = (r"^", relative_part)
+172.             else:
+173.                 parts = (r"^", absolute_part, relative_part)
+174. 
+175.             return re.compile("".join(parts), re.IGNORECASE)
+176. 
+177.         def __call__(
+178.             self, *, relative: bool, absolute: bool, require_tld: bool
+179.         ) -> re.Pattern[str]:
+180.             key = (relative, absolute, require_tld)
+181.             if key not in self._memoized:
+182.                 self._memoized[key] = self._regex_generator(
+183.                     relative=relative, absolute=absolute, require_tld=require_tld
+184.                 )
+185. 
+186.             return self._memoized[key]
+187. 
+188.     _regex = RegexMemoizer()
+189. 
+190.     default_message = "Not a valid URL."
+191.     default_schemes = {"http", "https", "ftp", "ftps"}
+192. 
+193.     def __init__(
+194.         self,
+195.         *,
+196.         relative: bool = False,
+197.         absolute: bool = True,
+198.         schemes: types.StrSequenceOrSet | None = None,
+199.         require_tld: bool = True,
+200.         error: str | None = None,
+201.     ):
+202.         if not relative and not absolute:
+203.             raise ValueError(
+204.                 "URL validation cannot set both relative and absolute to False."
+205.             )
+206.         self.relative = relative
+207.         self.absolute = absolute
+208.         self.error: str = error or self.default_message
+209.         self.schemes = {s.lower() for s in schemes} if schemes else self.default_schemes
+210.         self.require_tld = require_tld
+211. 
+212.     def _repr_args(self) -> str:
+213.         return f"relative={self.relative!r}, absolute={self.absolute!r}"
+214. 
+215.     def _format_error(self, value: str) -> str:
+216.         return self.error.format(input=value)
+217. 
+218.     @staticmethod
+219.     def _extract_scheme(value: str) -> str | None:
+220.         """Extract and normalize the scheme from a URL string.
+221. 
+222.         Handles compound schemes like ``git+https`` by extracting the
+223.         base transport scheme (e.g. ``https``).
+224.         """
+225.         if "://" not in value:
+226.             return None
+227.         scheme = value.split("://", maxsplit=1)[0]
+228.         # Support compound schemes (e.g. git+https, svn+ssh)
+229.         if "+" in scheme:
+230.             scheme = scheme.rsplit("+", maxsplit=1)[-1]
+231.         return scheme
+232. 
+233.     def __call__(self, value: str) -> str:
+234.         message = self._format_error(value)
+235.         if not value:
+236.             raise ValidationError(message)
+237. 
+238.         # Check first if the scheme is valid
+239.         scheme = self._extract_scheme(value)
+240.         if scheme is not None:
+241.             if scheme not in self.schemes:
+242.                 raise ValidationError(message)
+243. 
+244.         regex = self._regex(
+245.             relative=self.relative, absolute=self.absolute, require_tld=self.require_tld
+246.         )
+247. 
+248.         # Hostname is optional for file URLS. If absent it means `localhost`.
+249.         # Fill it in for the validation if needed
+250.         if scheme == "file" and value.lower().startswith("file:///"):
+251.             matched = regex.search("file://localhost/" + value[8:])
+252.         else:
+253.             matched = regex.search(value)
+254. 
+255.         if not matched:
+256.             raise ValidationError(message)
+257. 
+258.         return value
+259. 
+260. 
+261. class Email(Validator):
+262.     """Validate an email address.
+263. 
+264.     :param error: Error message to raise in case of a validation error. Can be
+265.         interpolated with `{input}`.
+266.     """
+267. 
+268.     USER_REGEX = re.compile(
+269.         r"(^[-!#$%&'*+/=?^`{}|~\w]+(\.[-!#$%&'*+/=?^`{}|~\w]+)*\Z"  # dot-atom
+270.         # quoted-string
+271.         r'|^"([\001-\010\013\014\016-\037!#-\[\]-\177]'
+272.         r'|\\[\001-\011\013\014\016-\177])*"\Z)',
+273.         re.IGNORECASE | re.UNICODE,
+274.     )
+275. 
+276.     DOMAIN_REGEX = re.compile(
+277.         # domain
+278.         r"(?:[A-Z0-9" + _UNICODE_LETTERS + r"]"
+279.         r"(?:[A-Z0-9" + _UNICODE_LETTERS + r"-]{0,61}"
+280.         r"[A-Z0-9" + _UNICODE_LETTERS + r"])?\.)+"
+281.         r"(?:[A-Z" + _UNICODE_LETTERS + r"]{2,6}"
+282.         r"|[A-Z0-9" + _UNICODE_LETTERS + r"-]{2,})\Z"
+283.         # literal form, ipv4 address (SMTP 4.1.3)
+284.         r"|^\[(25[0-5]|2[0-4]\d|[0-1]?\d?\d)"
+285.         r"(\.(25[0-5]|2[0-4]\d|[0-1]?\d?\d)){3}\]\Z",
+286.         re.IGNORECASE | re.UNICODE,
+287.     )
+288. 
+289.     DOMAIN_WHITELIST = ("localhost",)
+290. 
+291.     default_message = "Not a valid email address."
+292. 
+293.     def __init__(self, *, error: str | None = None):
+294.         self.error: str = error or self.default_message
+295. 
+296.     def _format_error(self, value: str) -> str:
+297.         return self.error.format(input=value)
+298. 
+299.     def __call__(self, value: str) -> str:
+300.         message = self._format_error(value)
+301. 
+302.         if not value or "@" not in value:
+303.             raise ValidationError(message)
+304. 
+305.         user_part, domain_part = value.rsplit("@", 1)
+306. 
+307.         if not self.USER_REGEX.match(user_part):
+308.             raise ValidationError(message)
+309. 
+310.         if domain_part not in self.DOMAIN_WHITELIST:
+311.             if not self.DOMAIN_REGEX.match(domain_part):
+312.                 raise ValidationError(message)
+313. 
+314.         return value
+315. 
+316. 
+317. class Range(Validator):
+318.     """Validator which succeeds if the value passed to it is within the specified
+319.     range. If ``min`` is not specified, or is specified as `None`,
+320.     no lower bound exists. If ``max`` is not specified, or is specified as `None`,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/fields.py.**
+
+/tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/fields.py (lines 1720-1805)
+
+<details>
+<summary>86 lines</summary>
+
+```
+1720.                     if key in keys:
+1721.                         result[keys[key]] = deser_val
+1722. 
+1723.         if errors:
+1724.             raise ValidationError(errors, valid_data=result)
+1725. 
+1726.         return result
+1727. 
+1728. 
+1729. class Dict(Mapping[dict]):
+1730.     """A dict field. Supports dicts and dict-like objects
+1731. 
+1732.     Example: ::
+1733. 
+1734.         numbers = fields.Dict(keys=fields.Str(), values=fields.Float())
+1735. 
+1736.     :param kwargs: The same keyword arguments that :class:`Mapping` receives.
+1737. 
+1738.     .. versionadded:: 2.1.0
+1739.     """
+1740. 
+1741.     mapping_type = dict
+1742. 
+1743. 
+1744. class Url(String):
+1745.     """An URL field.
+1746. 
+1747.     :param default: Default value for the field if the attribute is not set.
+1748.     :param relative: Whether to allow relative URLs.
+1749.     :param absolute: Whether to allow absolute URLs.
+1750.     :param require_tld: Whether to reject non-FQDN hostnames.
+1751.     :param schemes: Valid schemes. By default, ``http``, ``https``,
+1752.         ``ftp``, and ``ftps`` are allowed.
+1753.     :param kwargs: The same keyword arguments that :class:`String` receives.
+1754.     """
+1755. 
+1756.     #: Default error messages.
+1757.     default_error_messages = {"invalid": "Not a valid URL."}
+1758. 
+1759.     def __init__(
+1760.         self,
+1761.         *,
+1762.         relative: bool = False,
+1763.         absolute: bool = True,
+1764.         schemes: types.StrSequenceOrSet | None = None,
+1765.         require_tld: bool = True,
+1766.         **kwargs: Unpack[_BaseFieldKwargs],
+1767.     ):
+1768.         super().__init__(**kwargs)
+1769. 
+1770.         self.relative = relative
+1771.         self.absolute = absolute
+1772.         self.require_tld = require_tld
+1773.         # Insert validation into self.validators so that multiple errors can be stored.
+1774.         if not isinstance(self.error_messages["invalid"], str):
+1775.             raise ValueError('"invalid" error message must be a string.')
+1776.         validator = validate.URL(
+1777.             relative=self.relative,
+1778.             absolute=self.absolute,
+1779.             schemes=schemes,
+1780.             require_tld=self.require_tld,
+1781.             error=self.error_messages["invalid"],
+1782.         )
+1783.         self.validators.insert(0, validator)
+1784. 
+1785. 
+1786. class Email(String):
+1787.     """An email field.
+1788. 
+1789.     :param args: The same positional arguments that :class:`String` receives.
+1790.     :param kwargs: The same keyword arguments that :class:`String` receives.
+1791.     """
+1792. 
+1793.     #: Default error messages.
+1794.     default_error_messages = {"invalid": "Not a valid email address."}
+1795. 
+1796.     def __init__(self, **kwargs: Unpack[_BaseFieldKwargs]) -> None:
+1797.         super().__init__(**kwargs)
+1798.         # Insert validation into self.validators so that multiple errors can be stored.
+1799.         if not isinstance(self.error_messages["invalid"], str):
+1800.             raise ValueError('"invalid" error message must be a string.')
+1801.         validator = validate.Email(error=self.error_messages["invalid"])
+1802.         self.validators.insert(0, validator)
+1803. 
+1804. 
+1805. class IP(Field[ipaddress.IPv4Address | ipaddress.IPv6Address]):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/validate.py\n@@\n         scheme = value.split(\"://\", maxsplit=1)[0]\n         # Support compound schemes (e.g. git+https, svn+ssh)\n         if \"+\" in scheme:\n             scheme = scheme.rsplit(\"+\", maxsplit=1)[-1]\n-        return scheme\n+        return scheme.lower()\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo/src/marshmallow/validate.py
+```
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### 💬 Copilot
+
+The normalization change is in; I’m confirming the URL paths behave correctly across the validator surface.
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `bash`
+
+**Run URL validation tests**
+
+$ docker exec bugbash-b396a2d1 bash -lc 'cd /repo && python3 -m pytest tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///home/user/documents/test.pdf] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/test%20file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/tmp1234] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/C:/Program%20Files/file.exe] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/tmp/tmp1234] tests/test_validate.py::test_url_custom_scheme_case_insensitive -xvs && python3 -m pytest tests/test_validate.py -q'
+
+<details>
+<summary>22 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] PASSED
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///] PASSED
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///home/user/documents/test.pdf] PASSED
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/test%20file.txt] PASSED
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/tmp1234] PASSED
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/C:/Program%20Files/file.exe] PASSED
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/] PASSED
+tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/tmp/tmp1234] PASSED
+tests/test_validate.py::test_url_custom_scheme_case_insensitive PASSED
+
+============================== 9 passed in 0.07s ===============================
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+217 passed in 0.30s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_goldeneye_75qly5os/repo && git --no-pager diff -- src/marshmallow/validate.py
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/marshmallow/validate.py b/src/marshmallow/validate.py
+index 15f6733..c40a173 100644
+--- a/src/marshmallow/validate.py
++++ b/src/marshmallow/validate.py
+@@ -228,7 +228,7 @@ class URL(Validator):
+         # Support compound schemes (e.g. git+https, svn+ssh)
+         if "+" in scheme:
+             scheme = scheme.rsplit("+", maxsplit=1)[-1]
+-        return scheme
++        return scheme.lower()
+ 
+     def __call__(self, value: str) -> str:
+         message = self._format_error(value)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 9s</sub>
+
+### 💬 Copilot
+
+**Fixed** the URL validation regression in `src/marshmallow/validate.py` by normalizing the extracted scheme to lowercase before comparing it against the allowed schemes. This restores case-insensitive behavior for inputs like `HTTP://...`, `Https://...`, `FILE://...`, and mixed-case custom/compound schemes.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

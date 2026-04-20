@@ -228,7 +228,7 @@ class URL(Validator):
         # Support compound schemes (e.g. git+https, svn+ssh)
         if "+" in scheme:
             scheme = scheme.rsplit("+", maxsplit=1)[-1]
-        return scheme
+        return scheme.lower()
 
     def __call__(self, value: str) -> str:
         message = self._format_error(value)
