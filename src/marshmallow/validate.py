@@ -224,7 +224,7 @@ class URL(Validator):
         """
         if "://" not in value:
             return None
-        scheme = value.split("://", maxsplit=1)[0]
+        scheme = value.split("://", maxsplit=1)[0].lower()
         # Support compound schemes (e.g. git+https, svn+ssh)
         if "+" in scheme:
             scheme = scheme.rsplit("+", maxsplit=1)[-1]
