@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: marshmallow-code/marshmallow
+- Local repo: /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_claude-sonnet-4.6_92tezynd/repo  (read & edit files here)
+- Docker container: bugbash-dcba55ed  (test here, repo mounted at /repo)
+
+## Problem Statement
+## URL validation broken for mixed-case schemes after upgrading
+
+Hi, I just upgraded marshmallow to the latest version and my URL validation is now rejecting URLs that were perfectly fine before.
+
+I have a schema that validates homepage URLs and API endpoints. Some of our users submit URLs with uppercase or mixed-case schemes like `HTTP://example.com` or `Https://mysite.org` — these are totally valid URLs per the HTTP spec and they were working fine until this upgrade.
+
+Now when I try to load data with those URLs, I get a ValidationError saying "Not a valid URL." even though the URLs are completely fine. Lowercase URLs like `https://example.com` still work.
+
+I'm also seeing this when I use custom schemes. I have a validator configured to accept certain protocols, and URLs with different casing in the protocol part are being rejected. For example, if the URL starts with `HTTPS://` it fails, but `https://` works.
+
+I tried clearing my virtualenv and reinstalling but the problem persists. Could this be related to some Python version difference? I'm on Python 3.12. Or maybe a regex change somewhere?
+
+This is breaking our data import pipeline because we don't control the casing of URLs that come from external sources. According to RFC 3986, the scheme component is case-insensitive so I'd expect marshmallow to handle this properly.
+
+Would appreciate a fix — this is a regression from the previous version where everything worked.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-dcba55ed bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_claude-sonnet-4.6_92tezynd/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-dcba55ed bash -c "cd /repo && python3 -m pytest tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///home/user/documents/test.pdf] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/test%20file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/tmp1234] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/C:/Program%20Files/file.exe] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/tmp/tmp1234] tests/test_validate.py::test_url_custom_scheme_case_insensitive -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_claude-sonnet-4.6_92tezynd/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_claude-sonnet-4.6_92tezynd/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-dcba55ed bash -c "cd /repo && python3 -m pytest tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///C:/Users/test/file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///home/user/documents/test.pdf] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/test%20file.txt] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE:///tmp/tmp1234] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/C:/Program%20Files/file.exe] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/] tests/test_validate.py::test_url_accepts_valid_file_urls[FILE://localhost/tmp/tmp1234] tests/test_validate.py::test_url_custom_scheme_case_insensitive -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-compound_url_schemes-logic_algorithm-b790bd88_claude-sonnet-4.6_92tezynd/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
